@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration Form</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+
+        <h1>Student Form</h1>
+
+        <form id="studentForm">
+
+            <label for="name">Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label for="rollNumber">Roll Number</label>
+            <input
+                type="text"
+                id="rollNumber"
+                placeholder="Enter roll number"
+                required
+            >
+
+            <label for="className">Class</label>
+            <input
+                type="text"
+                id="className"
+                placeholder="Enter your class"
+                required
+            >
+
+            <label for="hobby">Hobby</label>
+            <input
+                type="text"
+                id="hobby"
+                placeholder="Enter your hobby"
+                required
+            >
+
+            <button type="submit" id="submitButton">
+                Submit
+            </button>
+
+            <div id="message"></div>
+
+        </form>
+
+    </div>
+
+
+    <script>
+
+        // ============================================
+        // GOOGLE APPS SCRIPT WEB APP URL
+        // ============================================
+
+        const scriptURL =
+            "https://script.google.com/macros/s/AKfycbznfR2_9mh8VllG8GXneO7OvIeeJV2S7BjtV0FyvFsmc-VPdn28mrCpBxLyWxnyWpldiQ/exec";
+
+
+        // ============================================
+        // GET FORM ELEMENTS
+        // ============================================
+
+        const form = document.getElementById("studentForm");
+        const submitButton = document.getElementById("submitButton");
+        const message = document.getElementById("message");
+
+
+        // ============================================
+        // FORM SUBMISSION
+        // ============================================
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+
+            // Get values from the form
+            const name =
+                document.getElementById("name").value.trim();
+
+            const rollNumber =
+                document.getElementById("rollNumber").value.trim();
+
+            const className =
+                document.getElementById("className").value.trim();
+
+            const hobby =
+                document.getElementById("hobby").value.trim();
+
+
+            // Disable button while submitting
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+
+            message.textContent = "";
+            message.className = "";
+
+
+            // Data that will be sent to Google Sheets
+            const data = {
+                name: name,
+                rollNumber: rollNumber,
+                className: className,
+                hobby: hobby
+            };
+
+
+            try {
+
+                // Send data to Google Apps Script
+                await fetch(scriptURL, {
+                    method: "POST",
+                    body: JSON.stringify(data)
+                });
+
+
+                // Show success message
+                message.textContent =
+                    "Your information has been submitted successfully!";
+
+                message.className = "success";
+
+
+                // Clear the form
+                form.reset();
+
+            }
+
+            catch (error) {
+
+                console.error("Submission error:", error);
+
+
+                // Show error message
+                message.textContent =
+                    "Something went wrong. Please try again.";
+
+                message.className = "error";
+
+            }
+
+
+            finally {
+
+                // Enable button again
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
